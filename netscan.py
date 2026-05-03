@@ -1,20 +1,17 @@
-import sys, subprocess
+import sys
 from networkdevice import NetworkDevice
 
 def main():
     test_path = sys.argv[1]
     result_path = sys.argv[2]
     devices = get_device_ip(test_path)
-    with open(result_path, "a") as f:
-        for key_ip, device_obj in devices.items():
-            print(f"Starting Ping test for {key_ip}.")
-            results = ping(key_ip)
-            if results.returncode == 0:
-                device_obj.status = "Online"
-            else:
-                device_obj.status = "Offline"
-            print(results.stdout)
-            f.write(results.stdout)
+    with open(result_path, "w") as f:
+        for device_obj in devices.values():
+            tests(device_obj)
+            print(str(device_obj))
+            f.write(str(device_obj))
+            
+
 
 def get_device_ip(test_path):
     devices = {}
@@ -22,23 +19,17 @@ def get_device_ip(test_path):
         for line in f:
             IP = line.strip()
             if IP:
-              devices[IP] = NetworkDevice(IP,None,None)
+              devices[IP] = NetworkDevice(IP)
     return devices
 
-def ping(IP):
-    test_case = ["/usr/bin/ping", "-c", "5", IP]
-    results = subprocess.run(test_case, capture_output=True, text=True)
-    #Check Statua according to ping reachability
-    return results
-
-def port_scan(IP):
-    pass
-    #Use nc to check port 22(SSH)
-
-def get_device_hostname(IP):
-def report():
-    pass
-    # Create a proper formating for a nice readable text.
-
+def tests(device_obj):
+    with open("tests.log", "a") as f:
+        print(f"============ {device_obj} ============")
+        print("Starting Ping test")
+        f.write(device_obj.ping())
+        print("Starting Hostname scan")
+        f.write(device_obj.get_device_hostname())
+        print("Starting Port SSH and HHTP port scan")
+        f.write(device_obj.port_scan())
 
 main()
