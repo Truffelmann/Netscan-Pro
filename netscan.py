@@ -12,7 +12,6 @@ def main():
             f.write(str(device_obj))
             
 
-
 def get_device_ip(test_path):
     devices = {}
     with open(test_path) as f:
@@ -24,12 +23,12 @@ def get_device_ip(test_path):
 
 def tests(device_obj):
     with open("tests.log", "a") as f:
-        print(f"============ {device_obj} ============")
-        print("Starting Ping test")
+        print(f"============ {device_obj} ============\n")
+        print("Starting Ping test\n")
         f.write(device_obj.ping())
-        print("Starting Hostname scan")
+        print("Starting Hostname scan\n")
         f.write(device_obj.get_device_hostname())
-        print("Starting Port SSH and HHTP port scan")
+        print("Starting Port SSH and HHTP port scan\n")
         f.write(device_obj.port_scan())
 
 main()

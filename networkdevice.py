@@ -1,4 +1,4 @@
-import subprocess
+import subprocess, socket
 
 class NetworkDevice: 
     def __init__(self, IP):
@@ -20,20 +20,26 @@ class NetworkDevice:
             self.status = "Offline"
         return results.stdout
 
+    def get_device_hostname(self):
+        #Error Handling!
+        Device = socket.gethostbyaddr(self.IP)
+        hostname, aliaslist, ipaddrlist = Device
+        self.hostname = hostname
+        return hostname
+
     def port_scan(self):
-        ssh_test = ["/usr/bin/nc", "-z", self.IP, "22"]
-        http_test = ["/usr/bin/nc", "-zw", "2", self.IP, "80"]
-        ssh_result = subprocess.run(ssh_test, capture_output=True, text=True)
-        http_result = subprocess.run(http_test, capture_output=True, text=True)
-        if ssh_result.returncode == 0:
+        Socket = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0, fileno=None)
+        ssh_result = Socket.connect_ex((self.IP, 22))
+        Socket.close()
+        http_result = Socket.connect_ex((self.IP, 80))
+        Socket.close()
+        if ssh_result == 0:
             self.ssh_status = "Open"
         else:
-            self.ssh_status = "Failed"
-        if http_result.returncode == 0:
+            self.ssh_status = "Closed/Filtered"
+        if http_result == 0:
             self.http_status = "Open"
         else:
-            self.http_status = "Closed/Failed"
-        return ssh_result.stdout + http_result.stdout
+            self.http_status = "Closed/Filtered"
+        return f"SSH Port: {self.ssh_status} - HTTP Port: {self.http_status}"
 
-    def get_device_hostname(self):
-        return "None"
