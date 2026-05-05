@@ -23,16 +23,16 @@ class NetworkDevice:
     def get_device_hostname(self):
         if self.status != "Online":
             self.hostname = "Offline"
-            return "Device is offline, skipping hostname lookup"
+            return "Device is offline, skipping hostname lookup\n"
         else:
             try:
                 Device = socket.gethostbyaddr(self.IP)
                 hostname, aliaslist, ipaddrlist = Device
                 self.hostname = hostname
-                return f"Hostname found: {self.hostname}"
+                return f"Hostname found: {self.hostname}\n"
             except Exception as e:
                 self.hostname = "Unknown"
-                return f"Hostname lookup failed: {str(e)}"
+                return f"Hostname lookup failed: {str(e)}\n"
 
 
 
@@ -54,6 +54,6 @@ class NetworkDevice:
             self.http_status = "Open"
         else:
             self.http_status = "Closed/Filtered"
-        return f": SSH Port: {self.ssh_status} - HTTP Port: {self.http_status}"
+        return f"SSH Port: {self.ssh_status}\nHTTP Port: {self.http_status}"
 
    

@@ -1,5 +1,12 @@
-ips.*
+# Python
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
 results.*
 tests.*
-__pycache*
-GEMINI*
+
+# Local Configuration
+GEMINI.md
+ips.json
