@@ -9,7 +9,7 @@ class NetworkDevice:
         self.http_status = None
 
     def __str__(self):
-        return f"Host: {self.hostname} - {self.IP}: \nStatus: {self.status} - SSH: {self.ssh_status} - HTTP: {self.http_status}\n \n"
+        return f"Host: {self.hostname} - {self.IP}: \nStatus: {self.status} - SSH: {self.ssh_status} - HTTP: {self.http_status}\n"
 
     def ping(self):
         test_case = ["/usr/bin/ping", "-c", "5", self.IP]
@@ -21,18 +21,31 @@ class NetworkDevice:
         return results.stdout
 
     def get_device_hostname(self):
-        #Error Handling!
-        Device = socket.gethostbyaddr(self.IP)
-        hostname, aliaslist, ipaddrlist = Device
-        self.hostname = hostname
-        return hostname
+        if self.status != "Online":
+            self.hostname = "Offline"
+            return "Device is offline, skipping hostname lookup"
+        else:
+            try:
+                Device = socket.gethostbyaddr(self.IP)
+                hostname, aliaslist, ipaddrlist = Device
+                self.hostname = hostname
+                return f"Hostname found: {self.hostname}"
+            except Exception as e:
+                self.hostname = "Unknown"
+                return f"Hostname lookup failed: {str(e)}"
+
+
+
 
     def port_scan(self):
-        Socket = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0, fileno=None)
-        ssh_result = Socket.connect_ex((self.IP, 22))
-        Socket.close()
-        http_result = Socket.connect_ex((self.IP, 80))
-        Socket.close()
+        ssh_s = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0, fileno=None)
+        ssh_s.settimeout(2)
+        ssh_result = ssh_s.connect_ex((self.IP, 22))
+        ssh_s.close()
+        http_s = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0, fileno=None)
+        http_s.settimeout(2)
+        http_result = http_s.connect_ex((self.IP, 80))
+        http_s.close()
         if ssh_result == 0:
             self.ssh_status = "Open"
         else:
@@ -41,5 +54,6 @@ class NetworkDevice:
             self.http_status = "Open"
         else:
             self.http_status = "Closed/Filtered"
-        return f"SSH Port: {self.ssh_status} - HTTP Port: {self.http_status}"
+        return f": SSH Port: {self.ssh_status} - HTTP Port: {self.http_status}"
 
+   

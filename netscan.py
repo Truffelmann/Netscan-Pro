@@ -5,11 +5,12 @@ def main():
     test_path = sys.argv[1]
     result_path = sys.argv[2]
     devices = get_device_ip(test_path)
-    with open(result_path, "w") as f:
-        for device_obj in devices.values():
-            tests(device_obj)
-            print(str(device_obj))
-            f.write(str(device_obj))
+    with open("tests.log", "w") as log:
+        with open(result_path, "w") as r:
+            for device_obj in devices.values():
+                tests(device_obj, log)
+                print(str(device_obj))
+                r.write(f"{str(device_obj)}\n")
             
 
 def get_device_ip(test_path):
@@ -21,14 +22,13 @@ def get_device_ip(test_path):
               devices[IP] = NetworkDevice(IP)
     return devices
 
-def tests(device_obj):
-    with open("tests.log", "a") as f:
-        print(f"============ {device_obj} ============\n")
-        print("Starting Ping test\n")
-        f.write(device_obj.ping())
-        print("Starting Hostname scan\n")
-        f.write(device_obj.get_device_hostname())
-        print("Starting Port SSH and HHTP port scan\n")
-        f.write(device_obj.port_scan())
+def tests(device_obj, log):
+        print(f"============ {device_obj.IP} ============")
+        print("Start Ping test")
+        log.write(device_obj.ping())
+        print("Start Hostname scan")            
+        log.write(device_obj.get_device_hostname())
+        print("Start SSH and HHTP port scan\n")
+        log.write(f"{device_obj.port_scan()}\n\n")
 
 main()

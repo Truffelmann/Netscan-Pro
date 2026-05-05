@@ -1,2 +1,5 @@
-ips.json
-results.json
+ips.*
+results.*
+tests.*
+__pycache*
+GEMINI*
